@@ -196,7 +196,7 @@ BEGIN
   END IF;
   -- перевірити на робочі години
   IF EXTRACT(HOUR FROM work_rules.check_time()) < work_rules.start_hour()
-     OR EXTRACT(HOUR FROM work_rules.check_time()) > work_rules.end_hour() THEN
+     OR EXTRACT(HOUR FROM work_rules.check_time()) >= work_rules.end_hour() THEN
     RAISE EXCEPTION 'Не можна змінювати каталог фільмів у неробочий час' USING ERRCODE = 'E2326';
   END IF;
   RETURN NULL;
@@ -225,10 +225,6 @@ SELECT set_config('work_rules.check_time', '2026-12-05 12:00', FALSE) AS check_t
 UPDATE films SET price = price WHERE film_id = 1;
 SELECT set_config('work_rules.check_time', '', FALSE) AS check_time;
 
--- тригер вимикаємо, щоб він не заважав роботі клієнтського застосунку у вечірній час
-ALTER TABLE films DISABLE TRIGGER films_work;
-SELECT tgname AS trigger_name, CASE tgenabled WHEN 'D' THEN 'DISABLED' ELSE 'ENABLED' END AS status
-  FROM pg_trigger WHERE tgname = 'films_work';
 
 --@@ 07 CINEMA | 3.4 (варіант 1) Тригер «у жанрі має залишатися фільм»
 -- тригер рівня команди з таблицями переходу: OLD TABLE / NEW TABLE містять усі змінені рядки,
@@ -347,9 +343,9 @@ $$;
 
 CREATE EVENT TRIGGER log_ddl ON ddl_command_end EXECUTE FUNCTION log_ddl();
 
--- заборона видалення основних таблиць: тригер на подію sql_drop
+-- заборона видалення основних таблиць і журнал видалень: тригер на подію sql_drop
 CREATE OR REPLACE FUNCTION forbid_drop_table() RETURNS EVENT_TRIGGER
-LANGUAGE plpgsql AS $$
+LANGUAGE plpgsql SECURITY DEFINER AS $$
 DECLARE
   r RECORD;
 BEGIN
@@ -357,6 +353,11 @@ BEGIN
             WHERE object_type = 'table' AND schema_name = 'public'
               AND object_name IN ('genres', 'editors', 'films', 'rentals') LOOP
     RAISE EXCEPTION 'Видаляти таблицю % заборонено', UPPER(r.object_name) USING ERRCODE = 'E2050';
+  END LOOP;
+  -- pg_event_trigger_ddl_commands() не повертає видалених об'єктів, тому DROP записуємо тут
+  FOR r IN SELECT * FROM pg_event_trigger_dropped_objects() WHERE original LOOP
+    INSERT INTO ddl_log (event, command, object, user_name)
+    VALUES (TG_EVENT, TG_TAG, r.object_identity, session_user);
   END LOOP;
 END;
 $$;
