@@ -1,6 +1,6 @@
 # ЛР4 — клієнтський застосунок до БД «Онлайн-кінотеатр» (PostgreSQL, база cinema)
 
-Backend — ASP.NET Core Web API (.NET 8, драйвер Npgsql), структура як у мікросервісах WORKLY.
+Backend — ASP.NET Core Web API (.NET 8, драйвер Npgsql), багатошарова архітектура: контролери, сервіси, репозиторії.
 Frontend — Vite + React + TypeScript + Tailwind (компоненти в стилі shadcn/ui), @tanstack/react-query, react-router-dom.
 
 ## Запуск
