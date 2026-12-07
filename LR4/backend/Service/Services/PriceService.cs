@@ -7,8 +7,8 @@ using Service.Services.Interfaces;
 namespace Service.Services;
 
 /// <summary>
-/// Lab point 4: cinema_pkg.change_price checks business rules on the server and raises
-/// user-defined exceptions (E2020..E2025); they reach the client as DbServerException → HTTP 400.
+/// Вимога 4: cinema_pkg.change_price перевіряє бізнес-правила на сервері і збуджує
+/// користувацькі виключення (E2020..E2025); клієнт отримує їх як DbServerException → HTTP 400.
 /// </summary>
 public class PriceService : IPriceService
 {

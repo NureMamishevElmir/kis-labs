@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Service.Models;
 
-/// <summary>Parameters of cinema_pkg.change_price: new price = price - Delta.</summary>
+/// <summary>Параметри cinema_pkg.change_price: нова ціна = ціна - Delta.</summary>
 public class PriceChangeRequest
 {
     [Range(1, int.MaxValue, ErrorMessage = "Оберіть фільм")]

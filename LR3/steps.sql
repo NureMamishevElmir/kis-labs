@@ -90,7 +90,7 @@ SELECT tgname AS trigger_name, tgrelid::regclass AS table_name, tgfoid::regproc 
 
 SELECT pg_get_functiondef('cascade_delete'::regproc) AS trigger_body;
 
---@@ 04 CINEMA | 3.3.4.1 Тригер пропозиції для аудиту таблиці RENTALS
+--@@ 04 CINEMA | 3.3.4.1 Тригер рівня команди для аудиту таблиці RENTALS
 CREATE TABLE audit_pi (
   command_id NUMERIC(6) PRIMARY KEY,
   table_name VARCHAR(20),
@@ -130,7 +130,7 @@ CREATE OR REPLACE FUNCTION audit_log_field(p_field VARCHAR, p_old TEXT, p_new TE
 LANGUAGE plpgsql AS $$
 BEGIN
   IF p_old IS DISTINCT FROM p_new THEN
-    -- command_id заповнить тригер пропозиції, який спрацьовує після всіх тригерів рядка
+    -- command_id заповнить тригер рівня команди, який спрацьовує після всіх тригерів рядка
     INSERT INTO audit_update_pi VALUES (nextval('pi2_seq'), NULL, p_field, p_old, p_new);
   END IF;
 END;
@@ -151,7 +151,7 @@ CREATE TRIGGER audit_rentals_row
 AFTER UPDATE ON rentals
 FOR EACH ROW EXECUTE FUNCTION audit_rentals_row();
 
--- функцію тригера пропозиції доповнено: прив'язує записи про змінені поля до своєї команди
+-- функцію тригера рівня команди доповнено: прив'язує записи про змінені поля до своєї команди
 CREATE OR REPLACE FUNCTION audit_rentals_stmt() RETURNS TRIGGER
 LANGUAGE plpgsql AS $$
 DECLARE
@@ -183,17 +183,20 @@ CREATE FUNCTION work_rules.start_hour() RETURNS INTEGER STABLE LANGUAGE sql
   AS $$SELECT COALESCE(NULLIF(current_setting('work_rules.start_hour', TRUE), ''), '8')::INTEGER$$;
 CREATE FUNCTION work_rules.end_hour() RETURNS INTEGER STABLE LANGUAGE sql
   AS $$SELECT COALESCE(NULLIF(current_setting('work_rules.end_hour', TRUE), ''), '18')::INTEGER$$;
+-- момент перевірки: поточний час або значення змінної сесії work_rules.check_time
+CREATE FUNCTION work_rules.check_time() RETURNS TIMESTAMP STABLE LANGUAGE sql
+  AS $$SELECT COALESCE(NULLIF(current_setting('work_rules.check_time', TRUE), '')::TIMESTAMP, LOCALTIMESTAMP)$$;
 
 CREATE OR REPLACE FUNCTION films_work() RETURNS TRIGGER
 LANGUAGE plpgsql AS $$
 BEGIN
   -- перевірити на вихідні: ISODOW 6 – субота, 7 – неділя
-  IF EXTRACT(ISODOW FROM LOCALTIMESTAMP) IN (6, 7) THEN
+  IF EXTRACT(ISODOW FROM work_rules.check_time()) IN (6, 7) THEN
     RAISE EXCEPTION 'Не можна змінювати каталог фільмів у вихідні' USING ERRCODE = 'E2324';
   END IF;
   -- перевірити на робочі години
-  IF EXTRACT(HOUR FROM LOCALTIMESTAMP) < work_rules.start_hour()
-     OR EXTRACT(HOUR FROM LOCALTIMESTAMP) > work_rules.end_hour() THEN
+  IF EXTRACT(HOUR FROM work_rules.check_time()) < work_rules.start_hour()
+     OR EXTRACT(HOUR FROM work_rules.check_time()) > work_rules.end_hour() THEN
     RAISE EXCEPTION 'Не можна змінювати каталог фільмів у неробочий час' USING ERRCODE = 'E2326';
   END IF;
   RETURN NULL;
@@ -216,25 +219,18 @@ DELETE FROM films WHERE film_id = 1;
 
 SELECT set_config('work_rules.end_hour', '18', FALSE) AS end_hour;
 
+-- імітація вихідного дня: перевірка для суботи 05.12.2026 12:00
+SELECT set_config('work_rules.check_time', '2026-12-05 12:00', FALSE) AS check_time,
+       TO_CHAR('2026-12-05'::DATE, 'Dy') AS day;
+UPDATE films SET price = price WHERE film_id = 1;
+SELECT set_config('work_rules.check_time', '', FALSE) AS check_time;
+
 -- тригер вимикаємо, щоб він не заважав роботі клієнтського застосунку у вечірній час
 ALTER TABLE films DISABLE TRIGGER films_work;
 SELECT tgname AS trigger_name, CASE tgenabled WHEN 'D' THEN 'DISABLED' ELSE 'ENABLED' END AS status
   FROM pg_trigger WHERE tgname = 'films_work';
 
 --@@ 07 CINEMA | 3.4 (варіант 1) Тригер «у жанрі має залишатися фільм»
--- каскадне видалення жанру позначає (змінна транзакції trg_ctx.genre_cascade),
--- що фільми видаляються разом із жанром
-CREATE OR REPLACE FUNCTION cascade_delete() RETURNS TRIGGER
-LANGUAGE plpgsql AS $$
-BEGIN
-  PERFORM set_config('trg_ctx.genre_cascade', 'on', TRUE);
-  DELETE FROM films   WHERE genre_id = OLD.genre_id;
-  DELETE FROM editors WHERE genre_id = OLD.genre_id;
-  PERFORM set_config('trg_ctx.genre_cascade', 'off', TRUE);
-  RETURN OLD;
-END;
-$$;
-
 -- тригер рівня команди з таблицями переходу: OLD TABLE / NEW TABLE містять усі змінені рядки,
 -- перевірка виконується один раз після всієї команди
 CREATE OR REPLACE FUNCTION keep_last_film() RETURNS TRIGGER
@@ -242,7 +238,13 @@ LANGUAGE plpgsql AS $$
 DECLARE
   g RECORD;
 BEGIN
+  -- зміни, які виконують каскадні тригери таблиці GENRES (вкладений рівень тригерів), не перевіряються:
+  -- жанр змінюється або видаляється разом з усіма своїми фільмами
+  IF pg_trigger_depth() > 1 THEN
+    RETURN NULL;
+  END IF;
   IF TG_OP = 'UPDATE' THEN
+    -- обнулення ліцензій
     FOR g IN SELECT DISTINCT gn.genre_id, gn.name
                FROM new_rows n JOIN old_rows o ON o.film_id = n.film_id
                JOIN genres gn ON gn.genre_id = n.genre_id
@@ -252,7 +254,17 @@ BEGIN
           USING ERRCODE = 'E2041';
       END IF;
     END LOOP;
-  ELSIF COALESCE(current_setting('trg_ctx.genre_cascade', TRUE), '') <> 'on' THEN
+    -- перенесення фільму в інший жанр
+    FOR g IN SELECT DISTINCT gn.genre_id, gn.name
+               FROM old_rows o JOIN new_rows n ON n.film_id = o.film_id
+               JOIN genres gn ON gn.genre_id = o.genre_id
+              WHERE n.genre_id <> o.genre_id LOOP
+      IF NOT EXISTS (SELECT 1 FROM films WHERE genre_id = g.genre_id) THEN
+        RAISE EXCEPTION 'Не можна перенести останній фільм жанру «%» в інший жанр', g.name
+          USING ERRCODE = 'E2043';
+      END IF;
+    END LOOP;
+  ELSE
     FOR g IN SELECT DISTINCT gn.genre_id, gn.name
                FROM old_rows o JOIN genres gn ON gn.genre_id = o.genre_id LOOP
       IF NOT EXISTS (SELECT 1 FROM films WHERE genre_id = g.genre_id) THEN
@@ -289,13 +301,15 @@ UPDATE films SET licenses = 0 WHERE genre_id = 5;
 ROLLBACK;
 -- 4) видалити останній фільм жанру не можна
 DELETE FROM films WHERE film_id = 11;
--- 5) видалити фільм, якщо в жанрі є інші, можна
+-- 5) перенести останній фільм жанру в інший жанр не можна
+UPDATE films SET genre_id = 1 WHERE film_id = 11;
+-- 6) видалити фільм, якщо в жанрі є інші, можна
 INSERT INTO films (film_id, genre_id, title, price, licenses, studio)
 VALUES (60, 4, 'Планета Земля', 50, 10, 'BBC Earth');
 DELETE FROM films WHERE film_id = 60;
--- 6) правило діє і для процедур пакета: оренда всіх ліцензій єдиного фільму жанру
+-- 7) правило діє і для процедур пакета: оренда всіх ліцензій єдиного фільму жанру
 CALL cinema_pkg.ins_rental(5100, 11, 25);
--- 7) каскадне видалення всього жанру разом з фільмами дозволене
+-- 8) каскадне видалення всього жанру разом з фільмами дозволене
 INSERT INTO genres VALUES (52, 'Тимчасовий', NULL);
 INSERT INTO films (film_id, genre_id, title, price, licenses, studio)
 VALUES (61, 52, 'Тимчасовий фільм', 10, 1, 'Test Studio');
@@ -306,7 +320,66 @@ SELECT g.name AS genre, f.film_id, f.title, f.licenses
  WHERE g.genre_id IN (4, 5) ORDER BY g.genre_id, f.film_id;
 SELECT COUNT(*) AS films_60_61 FROM films WHERE film_id IN (60, 61);
 
---@@ 08 CINEMA | Підсумковий перелік тригерів
+--@@ 08 POSTGRES | Тригери подій бази даних
+-- тригери подій створює суперкористувач; функції виконуються з правами власника (SECURITY DEFINER)
+CREATE TABLE ddl_log (
+  log_id    SERIAL PRIMARY KEY,
+  event     TEXT,
+  command   TEXT,
+  object    TEXT,
+  user_name TEXT,
+  log_time  TIMESTAMP(0) DEFAULT LOCALTIMESTAMP(0)
+);
+GRANT SELECT ON ddl_log TO cinema;
+
+-- журнал DDL-команд: тригер на подію ddl_command_end
+CREATE OR REPLACE FUNCTION log_ddl() RETURNS EVENT_TRIGGER
+LANGUAGE plpgsql SECURITY DEFINER AS $$
+DECLARE
+  r RECORD;
+BEGIN
+  FOR r IN SELECT * FROM pg_event_trigger_ddl_commands() LOOP
+    INSERT INTO ddl_log (event, command, object, user_name)
+    VALUES (TG_EVENT, r.command_tag, r.object_identity, session_user);
+  END LOOP;
+END;
+$$;
+
+CREATE EVENT TRIGGER log_ddl ON ddl_command_end EXECUTE FUNCTION log_ddl();
+
+-- заборона видалення основних таблиць: тригер на подію sql_drop
+CREATE OR REPLACE FUNCTION forbid_drop_table() RETURNS EVENT_TRIGGER
+LANGUAGE plpgsql AS $$
+DECLARE
+  r RECORD;
+BEGIN
+  FOR r IN SELECT * FROM pg_event_trigger_dropped_objects()
+            WHERE object_type = 'table' AND schema_name = 'public'
+              AND object_name IN ('genres', 'editors', 'films', 'rentals') LOOP
+    RAISE EXCEPTION 'Видаляти таблицю % заборонено', UPPER(r.object_name) USING ERRCODE = 'E2050';
+  END LOOP;
+END;
+$$;
+
+CREATE EVENT TRIGGER forbid_drop_table ON sql_drop EXECUTE FUNCTION forbid_drop_table();
+
+SELECT evtname AS event_trigger, evtevent AS event, evtfoid::regproc AS function
+  FROM pg_event_trigger ORDER BY evtname;
+
+--@@ 09 CINEMA | Перевірка тригерів подій
+-- DDL-команди користувача cinema потрапляють у журнал
+CREATE TABLE tmp_ddl (id INTEGER);
+ALTER TABLE tmp_ddl ADD COLUMN note VARCHAR(20);
+CREATE INDEX tmp_ddl_idx ON tmp_ddl (id);
+DROP TABLE tmp_ddl;
+
+-- видалити основну таблицю не можна: команду DROP скасовано
+DROP TABLE rentals;
+SELECT COUNT(*) AS rentals_rows FROM rentals;
+
+SELECT log_id, event, command, object, user_name FROM ddl_log ORDER BY log_id;
+
+--@@ 10 CINEMA | Підсумковий перелік тригерів
 SELECT t.tgname AS trigger_name, t.tgrelid::regclass AS table_name,
        it.action_timing AS timing, STRING_AGG(it.event_manipulation, ' OR ') AS event,
        it.action_orientation AS level,
@@ -316,3 +389,7 @@ SELECT t.tgname AS trigger_name, t.tgrelid::regclass AS table_name,
  WHERE NOT t.tgisinternal
  GROUP BY 1, 2, 3, 5, 6
  ORDER BY 2, 1;
+
+SELECT evtname AS event_trigger, evtevent AS event,
+       CASE evtenabled WHEN 'D' THEN 'DISABLED' ELSE 'ENABLED' END AS status
+  FROM pg_event_trigger ORDER BY evtname;

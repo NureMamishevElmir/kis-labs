@@ -1,6 +1,6 @@
 namespace DomainEntity.Entities.Models;
 
-/// <summary>Table FILMS (+ fields read from the JSON column extra_info via JSON_VALUE).</summary>
+/// <summary>Таблиця FILMS (і поля з JSON-стовпця extra_info).</summary>
 public class Film
 {
     public int Id { get; set; }
@@ -19,7 +19,7 @@ public class Film
 
     public string? Description { get; set; }
 
-    // extra_info JSON
+    // поля JSON extra_info
     public string? Year { get; set; }
 
     public string? Director { get; set; }
@@ -28,7 +28,7 @@ public class Film
 
     public string? Quality { get; set; }
 
-    // aggregates from RENTALS
+    // агрегати з RENTALS
     public int RentalsCount { get; set; }
 
     public int RentedQuantity { get; set; }

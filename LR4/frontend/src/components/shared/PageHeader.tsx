@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 interface PageHeaderProps {
   title: string;
   description: string;
-  /** Which lab requirement the page demonstrates. */
+  /** Вимога лабораторної роботи, яку демонструє сторінка. */
   requirement: string;
   children?: ReactNode;
 }

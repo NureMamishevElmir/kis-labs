@@ -1,7 +1,7 @@
 namespace Contracts.Http.Response;
 
 /// <summary>
-/// Local copy of WY.Contracts.Http ResponseBase (the WY nuget is not available for this project).
+/// Базова частина відповіді API: ознака успіху, повідомлення і код помилки.
 /// </summary>
 public class ResponseBase
 {
@@ -9,6 +9,6 @@ public class ResponseBase
 
     public bool IsSuccess { get; set; } = true;
 
-    /// <summary>Error code: numeric part of the SQLSTATE (2021 for E2021) or HTTP status for non-DB errors.</summary>
+    /// <summary>Код помилки: числова частина SQLSTATE (2021 для E2021) або HTTP-статус для інших помилок.</summary>
     public int? ErrorCode { get; set; }
 }

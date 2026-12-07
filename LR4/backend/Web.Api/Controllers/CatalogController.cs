@@ -13,12 +13,10 @@ namespace Web.Api.Controllers;
 [Route(Routes.CatalogApi)]
 public class CatalogController : ControllerBase
 {
-    private readonly ILogger<CatalogController> _logger;
     private readonly ICatalogService _catalogService;
 
-    public CatalogController(ILogger<CatalogController> logger, ICatalogService catalogService)
+    public CatalogController(ICatalogService catalogService)
     {
-        _logger = logger;
         _catalogService = catalogService;
     }
 

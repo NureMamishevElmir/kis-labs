@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict pC2sEfY9cyhnmn08sulYMh9aqkwLbYKd0232o3Xt6itWznXbREOzB5PE5uPWxA8
+\restrict WhMOex43r1cwycZqjD01XvzMWXQbQh5e9kKmEFiWORTogJ3VkVhE0doFxpxPnpT
 
 -- Dumped from database version 18.6 (Debian 18.6-1.pgdg13+2)
 -- Dumped by pg_dump version 18.6 (Debian 18.6-1.pgdg13+2)
@@ -412,7 +412,7 @@ BEGIN
   LOOP
     FETCH c_films INTO r;
     EXIT WHEN NOT FOUND;
-    -- пороги з методички (1000 / 500) зменшено в 10 разів відповідно до цін оренди
+    -- пороги з методичних вказівок (1000 / 500) зменшено в 10 разів відповідно до цін оренди
     IF r.price > 100 THEN
       amount := 10;
     ELSIF r.price > 50 THEN
@@ -651,6 +651,15 @@ CREATE FUNCTION rent_data.max_price() RETURNS real
 CREATE FUNCTION rent_data.min_licenses() RETURNS integer
     LANGUAGE sql IMMUTABLE
     AS $$SELECT 10$$;
+
+
+--
+-- Name: not_type_storage(); Type: FUNCTION; Schema: rent_data; Owner: -
+--
+
+CREATE FUNCTION rent_data.not_type_storage() RETURNS text
+    LANGUAGE sql IMMUTABLE
+    AS $$SELECT 'E0013'$$;
 
 
 --
@@ -942,8 +951,8 @@ e_bad_percent	E2031	Знижка має бути від 1 до 99 %
 --
 
 COPY public.audit_pi_exc (num_pp, user_name, date_in, table_name, terminal) FROM stdin;
-1	postgres	23:11:26:16:49:11	FILMS	127.0.0.1
-2	cinema	23:11:26:16:49:11	FILMS	172.17.0.1
+1	postgres	07:12:26:13:51:55	FILMS	127.0.0.1
+2	cinema	07:12:26:13:51:56	FILMS	172.17.0.1
 \.
 
 
@@ -1066,8 +1075,8 @@ COPY public.rentals (rental_id, order_no, film_id, rent_date, quantity) FROM std
 15	2003	12	2026-11-23 16:43:21	2
 17	2005	10	2026-11-23 16:43:22	20
 18	2006	9	2026-11-23 16:43:22	30
-19	3000	4	2026-11-23 16:49:13	20
-20	3101	3	2026-11-23 16:49:15	2
+19	3000	4	2026-12-07 13:51:58	20
+20	3101	3	2026-12-07 13:51:59	2
 \.
 
 
@@ -1088,7 +1097,7 @@ COPY public.result (name, val) FROM stdin;
 --
 
 COPY public.retail_buy (buy_id, film_id, quantity, date_buy, seller) FROM stdin;
-1	5	3	2026-11-23 16:49:13	cinema
+1	5	3	2026-12-07 13:51:58	cinema
 \.
 
 
@@ -1285,5 +1294,5 @@ ALTER TABLE ONLY public.rentals
 -- PostgreSQL database dump complete
 --
 
-\unrestrict pC2sEfY9cyhnmn08sulYMh9aqkwLbYKd0232o3Xt6itWznXbREOzB5PE5uPWxA8
+\unrestrict WhMOex43r1cwycZqjD01XvzMWXQbQh5e9kKmEFiWORTogJ3VkVhE0doFxpxPnpT
 

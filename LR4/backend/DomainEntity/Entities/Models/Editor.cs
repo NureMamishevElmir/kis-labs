@@ -1,6 +1,6 @@
 namespace DomainEntity.Entities.Models;
 
-/// <summary>Table EDITORS.</summary>
+/// <summary>Таблиця EDITORS.</summary>
 public class Editor
 {
     public int Id { get; set; }

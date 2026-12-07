@@ -180,7 +180,7 @@ BEGIN
   LOOP
     FETCH c_films INTO r;
     EXIT WHEN NOT FOUND;
-    -- пороги з методички (1000 / 500) зменшено в 10 разів відповідно до цін оренди
+    -- пороги з методичних вказівок (1000 / 500) зменшено в 10 разів відповідно до цін оренди
     IF r.price > 100 THEN
       amount := 10;
     ELSIF r.price > 50 THEN
@@ -217,6 +217,10 @@ CREATE FUNCTION rent_data.max_price() RETURNS REAL
 CREATE FUNCTION rent_data.set_max_price(p REAL) RETURNS VOID
   LANGUAGE sql AS $$SELECT set_config('rent_data.max_price', p::TEXT, FALSE)$$;
 
+-- користувацьке виключення пакета not_type_storage: ім'я – код SQLSTATE E0013
+CREATE FUNCTION rent_data.not_type_storage() RETURNS TEXT
+  IMMUTABLE LANGUAGE sql AS $$SELECT 'E0013'$$;
+
 DO $$
 BEGIN
   RAISE NOTICE 'min_licenses = %', rent_data.min_licenses();
@@ -228,6 +232,16 @@ $$;
 DO $$
 BEGIN
   RAISE NOTICE 'max_price після зміни в попередньому блоці = %', rent_data.max_price();
+END;
+$$;
+
+-- збудження і перехоплення виключення пакета
+DO $$
+BEGIN
+  RAISE EXCEPTION 'Невідомий спосіб зберігання ліцензій' USING ERRCODE = rent_data.not_type_storage();
+EXCEPTION
+  WHEN SQLSTATE 'E0013' THEN
+    RAISE NOTICE 'Перехоплено виключення not_type_storage (%): %', SQLSTATE, SQLERRM;
 END;
 $$;
 
@@ -267,9 +281,9 @@ EXCEPTION
 END;
 $$;
 
--- за замовчуванням EXECUTE має PUBLIC; залишаємо право лише власнику та адміністратору
+-- за замовчуванням EXECUTE має PUBLIC; право залишається лише у власника
+-- (суперкористувач postgres може викликати процедуру без окремого дозволу)
 REVOKE EXECUTE ON PROCEDURE add_film FROM PUBLIC;
-GRANT EXECUTE ON PROCEDURE add_film TO postgres;
 
 -- виклик з робочої машини (сервер БД) під користувачем cinema
 CALL add_film('Аватар', 109, 60, '20th Century', 2, 'Світ Пандори');

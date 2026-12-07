@@ -8,10 +8,10 @@ using Service.Models;
 namespace Web.Api.Middlewares;
 
 /// <summary>
-/// Lab point 4 (client side of the server exception):
-/// user-defined PostgreSQL errors (SQLSTATE class E2, RAISE EXCEPTION … USING ERRCODE) → HTTP 400
-/// ResponseWithData error { code, sqlState, message }; other PostgreSQL errors → HTTP 500 "database";
-/// anything else → HTTP 500 "internal".
+/// Вимога 4 (обробка виключення сервера на стороні клієнта):
+/// користувацькі помилки PostgreSQL (клас SQLSTATE E2, RAISE EXCEPTION … USING ERRCODE) → HTTP 400
+/// з помилкою ResponseWithData { code, sqlState, message }; інші помилки PostgreSQL → HTTP 500 "database";
+/// усі інші помилки → HTTP 500 "internal".
 /// </summary>
 public class ErrorHandlingMiddleware
 {

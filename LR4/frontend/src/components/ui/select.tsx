@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-/** Native &lt;select&gt; styled like the shadcn/ui Select trigger. */
+/** Стандартний &lt;select&gt; в оформленні компонента Select з shadcn/ui. */
 const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
   ({ className, children, ...props }, ref) => (
     <div className="relative">

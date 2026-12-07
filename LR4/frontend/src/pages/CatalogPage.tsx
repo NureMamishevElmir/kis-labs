@@ -12,7 +12,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn, formatDate, formatPrice } from "@/lib/utils";
 
-/** Lab point 1: related tables GENRES → FILMS → RENTALS (+ EDITORS of the genre). */
+/** Вимога 1: пов'язані таблиці GENRES → FILMS → RENTALS (і редактори жанру EDITORS). */
 const CatalogPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const genreParam = Number(searchParams.get("genre")) || null;
@@ -67,7 +67,7 @@ const CatalogPage = () => {
       )}
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        {/* Master: genres + editors */}
+        {/* Головні дані: жанри та редактори */}
         <div className="space-y-6">
           <Card>
             <CardHeader>
@@ -124,7 +124,7 @@ const CatalogPage = () => {
           </Card>
         </div>
 
-        {/* Detail: films of the genre and rentals of the film */}
+        {/* Підлеглі дані: фільми жанру та оренди фільму */}
         <div className="min-w-0 space-y-6">
           <Card>
             <CardHeader>

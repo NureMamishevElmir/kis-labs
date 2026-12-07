@@ -69,7 +69,7 @@ public static class WebApplicationBuilderExtensions
                 options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore)
             .ConfigureApiBehaviorOptions(options =>
             {
-                // Validation errors in the same ResponseWithData shape as everything else.
+                // Помилки валідації повертаються в тому самому форматі ResponseWithData.
                 options.InvalidModelStateResponseFactory = context =>
                 {
                     var message = string.Join("; ", context.ModelState.Values

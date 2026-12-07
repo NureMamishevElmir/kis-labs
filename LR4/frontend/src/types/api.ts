@@ -1,4 +1,4 @@
-/** Shape of the backend ResponseWithData<T> (Contracts.Http.Response). */
+/** Формат відповіді бекенду ResponseWithData<T> (Contracts.Http.Response). */
 export interface ResponseWithData<T> {
   data: T | null;
   infoMessage: string | null;
@@ -8,7 +8,7 @@ export interface ResponseWithData<T> {
 
 export type ServerErrorKind = "server-exception" | "database" | "validation" | "internal" | "network";
 
-/** Error details in ResponseWithData.data of a failed request (ServerErrorDataExchange). */
+/** Деталі помилки в ResponseWithData.data невдалого запиту (ServerErrorDataExchange). */
 export interface ServerErrorData {
   code: number;
   sqlState: string | null;

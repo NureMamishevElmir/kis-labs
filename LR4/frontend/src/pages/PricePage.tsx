@@ -36,7 +36,7 @@ const EXCEPTIONS = [
   { code: 2025, name: "e_more_cut", condition: "ліцензій > 100 і зниження 30–50%", message: "Збільшити знижку на 10%" },
 ];
 
-/** Lab point 4: user-defined exceptions raised by cinema_pkg.change_price, caught and shown on the client. */
+/** Вимога 4: користувацькі виключення процедури cinema_pkg.change_price перехоплюються й показуються клієнту. */
 const PricePage = () => {
   const queryClient = useQueryClient();
   const [filmId, setFilmId] = useState("");

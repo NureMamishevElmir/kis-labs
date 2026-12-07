@@ -14,6 +14,6 @@ public class RentalResultDataExchange
 
     public int LicensesAfter { get; set; }
 
-    /// <summary>True when ApiConfiguration:RollbackWrites is on and the change was rolled back.</summary>
+    /// <summary>True, якщо ввімкнено ApiConfiguration:RollbackWrites і зміну відкочено.</summary>
     public bool RolledBack { get; set; }
 }

@@ -7,18 +7,16 @@ using Web.Api.Constants;
 
 namespace Web.Api.Controllers;
 
-/// <summary>Lab point 4: cinema_pkg.change_price; server exceptions are turned into HTTP 400 by ErrorHandlingMiddleware.</summary>
+/// <summary>Вимога 4: cinema_pkg.change_price; виключення сервера ErrorHandlingMiddleware перетворює на HTTP 400.</summary>
 [ApiController]
 [ApiVersion("1.0")]
 [Route(Routes.PriceApi)]
 public class PriceController : ControllerBase
 {
-    private readonly ILogger<PriceController> _logger;
     private readonly IPriceService _priceService;
 
-    public PriceController(ILogger<PriceController> logger, IPriceService priceService)
+    public PriceController(IPriceService priceService)
     {
-        _logger = logger;
         _priceService = priceService;
     }
 

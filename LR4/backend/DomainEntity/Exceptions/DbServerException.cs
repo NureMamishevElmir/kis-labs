@@ -1,8 +1,8 @@
 namespace DomainEntity.Exceptions;
 
 /// <summary>
-/// User-defined exception raised on the DB server side (RAISE EXCEPTION … USING ERRCODE 'E2xxx'),
-/// translated from PostgresException by the repository layer.
+/// Користувацьке виключення, збуджене на сервері БД (RAISE EXCEPTION … USING ERRCODE 'E2xxx'),
+/// створені з PostgresException на рівні репозиторію.
 /// </summary>
 public class DbServerException : Exception
 {

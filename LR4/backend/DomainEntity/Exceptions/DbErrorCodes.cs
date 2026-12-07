@@ -1,8 +1,8 @@
 namespace DomainEntity.Exceptions;
 
 /// <summary>
-/// SQLSTATE codes of the user-defined exceptions raised by the cinema database
-/// (RAISE EXCEPTION … USING ERRCODE in the cinema_pkg schema and the lab-3 triggers). All of them belong to class "E2".
+/// Коди SQLSTATE користувацьких виключень, які збуджує база даних cinema
+/// (RAISE EXCEPTION … USING ERRCODE у схемі cinema_pkg і тригерах ЛР3). Усі вони належать до класу "E2".
 /// </summary>
 public static class DbErrorCodes
 {
@@ -18,6 +18,7 @@ public static class DbErrorCodes
     public const string BadPercent = "E2031";
     public const string KeepLastFilm = "E2041";
     public const string LastFilmDelete = "E2042";
+    public const string LastFilmMove = "E2043";
 
     public static bool IsUserDefined(string? sqlState) =>
         sqlState is { Length: 5 } && sqlState.StartsWith(UserDefinedClass, StringComparison.Ordinal);
@@ -48,6 +49,8 @@ public static class DbErrorCodes
             [KeepLastFilm] = ("тригер KEEP_LAST_FILM", "У жанрі не залишиться фільмів з ліцензіями",
                 "Операція залишила б жанр без жодного фільму з доступними ліцензіями."),
             [LastFilmDelete] = ("тригер KEEP_LAST_FILM", "Не можна видалити останній фільм жанру",
+                "У жанрі має залишитися хоча б один фільм."),
+            [LastFilmMove] = ("тригер KEEP_LAST_FILM", "Не можна перенести останній фільм жанру",
                 "У жанрі має залишитися хоча б один фільм."),
         };
 }

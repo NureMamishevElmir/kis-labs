@@ -8,7 +8,7 @@ public static class DIRegister
 {
     public static void ConfigureRepositoryDI(this IServiceCollection services)
     {
-        //PostgreSQL
+        // PostgreSQL
         services.AddScoped<IGenreRepository, GenreRepository>();
         services.AddScoped<IFilmRepository, FilmRepository>();
         services.AddScoped<IRentalRepository, RentalRepository>();

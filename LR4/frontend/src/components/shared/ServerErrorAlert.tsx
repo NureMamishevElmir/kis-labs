@@ -5,8 +5,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 
 /**
- * Shows an error that came from the server. User-defined PostgreSQL exceptions (SQLSTATE E20xx)
- * are shown as a red "server exception" alert; other DB / network errors — as a neutral system error.
+ * Показує помилку, отриману від сервера. Користувацькі виключення PostgreSQL (SQLSTATE E20xx)
+ * показуються червоним повідомленням «виключення сервера»; інші помилки СУБД і мережі – як системна помилка.
  */
 const ServerErrorAlert = ({ error }: { error: unknown }) => {
   if (!(error instanceof ApiError)) {

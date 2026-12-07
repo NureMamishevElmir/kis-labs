@@ -48,7 +48,7 @@ public class RentalRepository : NpgsqlRepositoryBase, IRentalRepository
     {
         return ExecuteWriteAsync(async connection =>
         {
-            // named notation: without p_date the procedure uses DEFAULT LOCALTIMESTAMP(0)
+            // іменована нотація: без p_date процедура використовує DEFAULT LOCALTIMESTAMP(0)
             var call = rentDate.HasValue
                 ? "CALL cinema_pkg.ins_rental(p_order => @p_order, p_film_id => @p_film_id, p_quantity => @p_quantity, p_date => @p_date)"
                 : "CALL cinema_pkg.ins_rental(p_order => @p_order, p_film_id => @p_film_id, p_quantity => @p_quantity)";

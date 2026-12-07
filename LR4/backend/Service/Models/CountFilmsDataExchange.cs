@@ -1,6 +1,6 @@
 namespace Service.Models;
 
-/// <summary>Result of cinema_pkg.count_films(p_price) + the matching films from a plain SELECT for checking.</summary>
+/// <summary>Результат cinema_pkg.count_films(p_price) і відповідні фільми зі звичайного SELECT для перевірки.</summary>
 public class CountFilmsDataExchange
 {
     public decimal Price { get; set; }

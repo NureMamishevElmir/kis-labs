@@ -4,8 +4,8 @@ using Npgsql;
 namespace Infrastructure.Factories;
 
 /// <summary>
-/// Opens Npgsql connections to the cinema database (ConnectionStrings:DefaultConnection).
-/// Without an explicit transaction every command autocommits.
+/// Відкриває з'єднання Npgsql з базою даних cinema (ConnectionStrings:DefaultConnection).
+/// Без явної транзакції кожна команда фіксується автоматично.
 /// </summary>
 public class NpgsqlConnectionFactory : INpgsqlConnectionFactory
 {

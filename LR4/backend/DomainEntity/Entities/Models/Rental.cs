@@ -1,6 +1,6 @@
 namespace DomainEntity.Entities.Models;
 
-/// <summary>Table RENTALS (+ film price from JOIN FILMS).</summary>
+/// <summary>Таблиця RENTALS (і ціна фільму з JOIN FILMS).</summary>
 public class Rental
 {
     public int Id { get; set; }

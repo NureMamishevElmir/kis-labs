@@ -6,7 +6,7 @@ using Service.Services.Interfaces;
 
 namespace Service.Services;
 
-/// <summary>Lab point 3: execution of CINEMA_PKG functions and returning their results.</summary>
+/// <summary>Вимога 3: виконання функцій CINEMA_PKG і повернення їх результатів.</summary>
 public class AnalyticsService : IAnalyticsService
 {
     private readonly ILogger<AnalyticsService> _logger;

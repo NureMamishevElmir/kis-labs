@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Service.Models;
 
-/// <summary>Parameters of cinema_pkg.ins_rental.</summary>
+/// <summary>Параметри cinema_pkg.ins_rental.</summary>
 public class RentalRequest
 {
     [Range(1, 9_999_999_999, ErrorMessage = "Номер замовлення має бути додатним")]

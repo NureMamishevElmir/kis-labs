@@ -1,7 +1,7 @@
 namespace Contracts.Http.Response;
 
 /// <summary>
-/// Local copy of WY.Contracts.Http ResponseWithData&lt;T&gt;: { data, infoMessage, isSuccess, errorCode }.
+/// Відповідь API з даними: { data, infoMessage, isSuccess, errorCode }.
 /// </summary>
 public class ResponseWithData<T> : ResponseBase
 {

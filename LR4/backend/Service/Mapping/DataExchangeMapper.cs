@@ -4,8 +4,8 @@ using Service.Models;
 namespace Service.Mapping;
 
 /// <summary>
-/// Entity → DataExchange mapping (hand-written instead of AutoMapper:
-/// AutoMapper 15.x has open security advisories and 16.x requires .NET 10 packages).
+/// Перетворення сутностей на моделі DataExchange (написано вручну замість AutoMapper:
+/// для AutoMapper 15.x є відкриті попередження безпеки, а 16.x потребує пакетів .NET 10).
 /// </summary>
 public static class DataExchangeMapper
 {

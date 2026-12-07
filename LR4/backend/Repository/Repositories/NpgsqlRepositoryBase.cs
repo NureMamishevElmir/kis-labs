@@ -7,8 +7,8 @@ using Npgsql;
 namespace Repository.Repositories;
 
 /// <summary>
-/// Common Npgsql helpers: parameterized commands, reading, write calls (optionally rolled back),
-/// translation of user-defined server errors (SQLSTATE class E2) into <see cref="DbServerException"/>.
+/// Спільні методи роботи з Npgsql: параметризовані команди, читання, виклики зі зміною даних (з можливим відкоченням),
+/// перетворення користувацьких помилок сервера (клас SQLSTATE E2) на <see cref="DbServerException"/>.
 /// </summary>
 public abstract class NpgsqlRepositoryBase
 {
@@ -29,7 +29,7 @@ public abstract class NpgsqlRepositoryBase
         return command;
     }
 
-    /// <summary>Runs a SELECT and maps every row.</summary>
+    /// <summary>Виконує SELECT і перетворює кожен рядок.</summary>
     protected Task<List<T>> QueryAsync<T>(string sql, Func<DbDataReader, T> map,
         Action<NpgsqlParameterCollection>? bind = null)
     {
@@ -54,7 +54,7 @@ public abstract class NpgsqlRepositoryBase
         return result;
     }
 
-    /// <summary>Read-only work on an open connection (SELECTs, cinema_pkg functions).</summary>
+    /// <summary>Читання даних через відкрите з'єднання (SELECT, функції cinema_pkg).</summary>
     protected async Task<TResult> ExecuteAsync<TResult>(Func<NpgsqlConnection, Task<TResult>> action)
     {
         try
@@ -70,8 +70,8 @@ public abstract class NpgsqlRepositoryBase
     }
 
     /// <summary>
-    /// Data-changing work (cinema_pkg procedures). Normally every command autocommits;
-    /// with ApiConfiguration:RollbackWrites = true all of it runs in one transaction that is rolled back.
+    /// Зміна даних (процедури cinema_pkg). Зазвичай кожна команда фіксується автоматично;
+    /// з ApiConfiguration:RollbackWrites = true усе виконується в одній транзакції, яку відкочують.
     /// </summary>
     protected async Task<TResult> ExecuteWriteAsync<TResult>(Func<NpgsqlConnection, Task<TResult>> action)
     {
@@ -101,7 +101,7 @@ public abstract class NpgsqlRepositoryBase
     protected static int GetInt(DbDataReader reader, int ordinal) =>
         reader.IsDBNull(ordinal) ? 0 : Convert.ToInt32(reader.GetValue(ordinal));
 
-    /// <summary>PostgresException.MessageText is the text passed to RAISE EXCEPTION, without the code.</summary>
+    /// <summary>PostgresException.MessageText – текст, переданий у RAISE EXCEPTION, без коду.</summary>
     private static DbServerException ToServerException(PostgresException exception)
     {
         return new DbServerException(exception.SqlState, exception.MessageText, exception);

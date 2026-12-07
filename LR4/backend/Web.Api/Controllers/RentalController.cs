@@ -7,18 +7,16 @@ using Web.Api.Constants;
 
 namespace Web.Api.Controllers;
 
-/// <summary>Lab point 2: stored procedure cinema_pkg.ins_rental with parameters from the client.</summary>
+/// <summary>Вимога 2: збережена процедура cinema_pkg.ins_rental з параметрами від клієнта.</summary>
 [ApiController]
 [ApiVersion("1.0")]
 [Route(Routes.RentalApi)]
 public class RentalController : ControllerBase
 {
-    private readonly ILogger<RentalController> _logger;
     private readonly IRentalService _rentalService;
 
-    public RentalController(ILogger<RentalController> logger, IRentalService rentalService)
+    public RentalController(IRentalService rentalService)
     {
-        _logger = logger;
         _rentalService = rentalService;
     }
 

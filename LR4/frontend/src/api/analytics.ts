@@ -8,7 +8,7 @@ const ANALYTICS_URL = `${BASE_URL}/api/v1/analytics`;
 export const getGenreStudios = (genre: string): Promise<GenreStudios> =>
   request<GenreStudios>(`${ANALYTICS_URL}/get/genre-studios?genre=${encodeURIComponent(genre)}`);
 
-/** cinema_pkg.less_than_avg */
+/** cinema_pkg.less_than_avg() */
 export const getLessThanAvg = (): Promise<LessThanAvg> => request<LessThanAvg>(`${ANALYTICS_URL}/get/less-than-avg`);
 
 /** cinema_pkg.count_films() */

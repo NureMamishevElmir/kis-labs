@@ -7,18 +7,16 @@ using Web.Api.Constants;
 
 namespace Web.Api.Controllers;
 
-/// <summary>Lab point 3: functions cinema_pkg.genre_studios, LESS_THAN_AVG, COUNT_FILMS.</summary>
+/// <summary>Вимога 3: функції cinema_pkg.genre_studios, LESS_THAN_AVG, COUNT_FILMS.</summary>
 [ApiController]
 [ApiVersion("1.0")]
 [Route(Routes.AnalyticsApi)]
 public class AnalyticsController : ControllerBase
 {
-    private readonly ILogger<AnalyticsController> _logger;
     private readonly IAnalyticsService _analyticsService;
 
-    public AnalyticsController(ILogger<AnalyticsController> logger, IAnalyticsService analyticsService)
+    public AnalyticsController(IAnalyticsService analyticsService)
     {
-        _logger = logger;
         _analyticsService = analyticsService;
     }
 

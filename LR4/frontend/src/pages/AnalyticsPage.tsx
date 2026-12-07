@@ -19,7 +19,7 @@ const ResultLabel = ({ type }: { type: string }) => (
   <div className="text-xs text-muted-foreground">Результат ({type}):</div>
 );
 
-/** Lab point 3: functions of the cinema_pkg schema executed on the server, results shown in the app. */
+/** Вимога 3: функції схеми cinema_pkg виконуються на сервері, результати показуються в застосунку. */
 const AnalyticsPage = () => {
   const genresQuery = useQuery({ queryKey: ["genres"], queryFn: getGenres });
 

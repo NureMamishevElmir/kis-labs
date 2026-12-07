@@ -6,7 +6,7 @@ using Service.Services.Interfaces;
 
 namespace Service.Services;
 
-/// <summary>Lab point 2: call of the stored procedure cinema_pkg.ins_rental with parameters from the client.</summary>
+/// <summary>Вимога 2: виклик збереженої процедури cinema_pkg.ins_rental з параметрами від клієнта.</summary>
 public class RentalService : IRentalService
 {
     private readonly ILogger<RentalService> _logger;
@@ -34,7 +34,7 @@ public class RentalService : IRentalService
     {
         var before = await _filmRepository.GetByIdAsync(request.FilmId);
 
-        // A missing film is not checked here on purpose: the procedure raises E2020 itself.
+        // Наявність фільму тут не перевіряється: процедура сама збуджує E2020.
         var after = await _rentalRepository.InsertAsync(request.OrderNo, request.FilmId, request.Quantity, request.RentDate);
 
         _logger.LogInformation("INS_RENTAL order {OrderNo}, film {FilmId}, quantity {Quantity}",

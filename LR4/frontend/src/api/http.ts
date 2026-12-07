@@ -1,6 +1,6 @@
 import type { ResponseWithData, ServerErrorData } from "@/types/api";
 
-/** Error thrown by the api layer; carries the server code/message (e.g. E2021 «Негативна ціна»). */
+/** Помилка рівня api; містить код і текст повідомлення сервера (наприклад, E2021 «Негативна ціна»). */
 export class ApiError extends Error {
   readonly status: number;
   readonly details: ServerErrorData;
@@ -12,7 +12,7 @@ export class ApiError extends Error {
     this.details = details;
   }
 
-  /** User-defined exception raised on the DB server (RAISE EXCEPTION … USING ERRCODE = 'E20xx'). */
+  /** Користувацьке виключення, збуджене на сервері БД (RAISE EXCEPTION … USING ERRCODE = 'E20xx'). */
   get isServerException() {
     return this.details.kind === "server-exception";
   }
@@ -23,7 +23,7 @@ const getHeaders = (): HeadersInit => ({
   Accept: "application/json",
 });
 
-/** Performs the request and unwraps ResponseWithData<T>; throws ApiError on failure. */
+/** Виконує запит і розгортає ResponseWithData<T>; у разі помилки збуджує ApiError. */
 export const request = async <T>(url: string, init?: RequestInit): Promise<T> => {
   let response: Response;
   try {

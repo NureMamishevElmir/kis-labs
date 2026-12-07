@@ -23,7 +23,7 @@ const SCENARIOS = [
   { filmId: 8, quantity: 70, expect: "E2041 тригер KEEP_LAST_FILM" },
 ];
 
-/** Lab point 2: stored procedure cinema_pkg.ins_rental called with parameters from the form. */
+/** Вимога 2: виклик збереженої процедури cinema_pkg.ins_rental з параметрами з форми. */
 const RentalPage = () => {
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();

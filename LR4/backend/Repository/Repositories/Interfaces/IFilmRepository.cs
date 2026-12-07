@@ -6,7 +6,7 @@ public interface IFilmRepository
 {
     Task<List<Film>> GetAllAsync();
 
-    /// <summary>FILMS JOIN GENRES LEFT JOIN (RENTALS aggregate), JSON_VALUE fields from extra_info.</summary>
+    /// <summary>FILMS JOIN GENRES LEFT JOIN (агрегат RENTALS), поля з JSON-стовпця extra_info.</summary>
     Task<List<Film>> GetByGenreAsync(int genreId);
 
     Task<Film?> GetByIdAsync(int filmId);
@@ -21,6 +21,6 @@ public interface IFilmRepository
 
     Task<List<Film>> GetCheaperThanAsync(decimal price);
 
-    /// <summary>cinema_pkg.change_price(p_film_id, p_delta). Returns the film as seen right after the call.</summary>
+    /// <summary>cinema_pkg.change_price(p_film_id, p_delta). Повертає фільм одразу після виклику.</summary>
     Task<Film?> ChangePriceAsync(int filmId, decimal delta);
 }

@@ -10,7 +10,7 @@ namespace Repository.Repositories;
 
 public class FilmRepository : NpgsqlRepositoryBase, IFilmRepository
 {
-    // Rental aggregates are computed in a derived table; JSON fields are read with the ->> / #>> operators.
+    // Агрегати оренд обчислюються в похідній таблиці; поля JSON читаються операторами ->> і #>>.
     private const string SelectFilmsSql = """
         SELECT f.film_id, f.genre_id, g.name, f.title, f.price, f.licenses, f.studio, f.description,
                f.extra_info ->> 'year'              AS year,
